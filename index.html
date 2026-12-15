@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>클럽 거리 노트 (오프라인)</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1411);--ink:light-dark(#10201a,#eef3ef);--mut:light-dark(#56665e,#a3b3aa);--line:light-dark(#d9e3dc,#25352d);--card:light-dark(#f2f6f3,#131f1a);--band:light-dark(#0f3d2e,#0a2a20);--acc:#f5c518;--n:light-dark(#1d6b4c,#72d6a7);--im:light-dark(#b0500c,#ffb36e);--bad:light-dark(#b42318,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header{background:var(--band);color:#fff;padding:14px 16px 0}
+.wrap{max-width:760px;margin:0 auto}
+header h1{margin:0;font-size:32px;line-height:1.05;font-weight:700}
+header p{margin:6px 0 14px;color:#cfe3d8;font-size:15px}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:12px}
+nav button{flex:none;border:0;border-radius:999px;padding:10px 16px;min-height:44px;background:rgba(255,255,255,.12);color:#fff;font-weight:600}
+nav button[aria-selected=true]{background:var(--acc);color:#1b1a00}
+main{padding:16px 16px 96px}
+section[hidden]{display:none}
+h2{font-size:20px;margin:22px 0 10px}
+.lab{display:block;font-size:14px;color:var(--mut);margin:16px 0 6px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);background:var(--bg);border-radius:12px;min-height:48px;min-width:64px;padding:8px 14px;font-weight:700;font-size:18px}
+.chip[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.seg{display:grid;gap:8px}
+.seg5{grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}
+.seg2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.opt{border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:10px 8px;min-height:64px;display:grid;justify-items:center;gap:2px;text-align:center}
+.opt b{font-size:17px}.opt small{color:var(--mut);font-size:13px}
+.opt svg{color:var(--mut)}
+.opt[aria-pressed=true]{border-color:var(--band);background:var(--band);color:#fff}
+.opt[aria-pressed=true] small,.opt[aria-pressed=true] svg{color:#cfe3d8}
+.opt.N[aria-pressed=true]{background:var(--n);border-color:var(--n);color:light-dark(#fff,#08140f)}
+.opt.I[aria-pressed=true]{background:var(--im);border-color:var(--im);color:light-dark(#fff,#1a0c00)}
+.opt.N[aria-pressed=true] small,.opt.I[aria-pressed=true] small{color:inherit;opacity:.85}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.nums label{display:grid;gap:4px;font-size:13px;color:var(--mut);font-weight:600}
+input[type=number],input[type=text],input[type=date],select{width:100%;border:2px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 12px;min-height:48px;font-size:16px}
+.nums input{font-size:24px;font-weight:700;text-align:center;padding:8px 4px}
+.runline{margin:8px 0 0;font-size:14px;color:var(--mut)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.primary{border:0;border-radius:14px;background:var(--acc);color:#1b1a00;font-weight:700;font-size:18px;min-height:56px;padding:12px 20px;flex:1}
+.ghost{border:2px solid var(--line);border-radius:12px;background:var(--bg);min-height:44px;padding:8px 14px;font-weight:600}
+.danger{color:var(--bad)}
+.recent{margin-top:20px;background:var(--card);border-radius:16px;padding:14px}
+.recent h3{margin:0 0 4px;font-size:16px}
+.avg{font-size:15px;margin:0 0 8px}
+.avg b{font-size:20px}
+.mini{list-style:none;margin:0;padding:0;font-size:14px;color:var(--mut)}
+.mini li{padding:4px 0;border-top:1px solid var(--line)}
+.status{font-size:14px;color:var(--mut);margin:0 0 8px}
+.status:empty{display:none}
+.tog{display:inline-flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}
+.tog button{border:0;background:var(--bg);min-height:44px;padding:8px 16px;font-weight:600}
+.tog button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.pos{margin-top:22px}
+.pos h2{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+.pos h2 small{font-size:14px;color:var(--mut);font-weight:400}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.grid th,.grid td{border:1px solid var(--line);padding:8px 6px;text-align:center}
+.grid thead th{font-size:13px;color:var(--mut);font-weight:600;background:var(--card)}
+.grid thead th.n{color:var(--n)}.grid thead th.im{color:var(--im)}
+.grid tbody th{font-size:17px;width:18%}
+.grid td{font-size:18px;font-weight:700}
+.grid td button{border:0;background:none;font:inherit;width:100%;min-height:36px;padding:0}
+.grid td small{display:block;font-size:12px;font-weight:400;color:var(--mut)}
+.grid td.e{color:var(--line);font-weight:400}
+.filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.recs{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+.rec{background:var(--card);border-radius:14px;padding:12px 14px}
+.rec .top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:700}
+.rec .top span{color:var(--mut);font-weight:400;font-size:14px}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:1px 6px;margin-inline-start:4px}
+.tag.N{background:var(--n);color:light-dark(#fff,#08140f)}.tag.I{background:var(--im);color:light-dark(#fff,#1a0c00)}
+.tag.note{background:var(--acc);color:#1b1a00}
+.rec .vals{margin:6px 0;font-size:15px}
+.rec .vals b{font-size:19px}
+.rec .memo{margin:0 0 6px;font-size:14px;color:var(--mut);overflow-wrap:anywhere}
+.clubs{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.clubs li{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:12px;padding:8px 10px}
+.clubs li b{flex:1;font-size:18px}
+.clubs .ghost{min-width:44px;padding:8px 10px}
+.empty{color:var(--mut);font-size:15px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 12px 10px 16px;display:flex;gap:10px;align-items:center;max-width:calc(100% - 32px);box-shadow:0 6px 24px rgba(0,0,0,.25);z-index:9}
+.toast[hidden]{display:none}
+.toast button{border:0;background:var(--acc);color:#1b1a00;border-radius:10px;min-height:40px;padding:6px 12px;font-weight:700}
+.err{color:var(--bad);font-size:14px;min-height:1.2em;margin:8px 0 0}
+.hint{font-size:13px;color:var(--mut);margin:8px 0 0}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap">
+<h1>클럽 거리 노트</h1>
+<p>손 위치 × 스윙 방식별 캐리와 런 포함 거리 실험 기록</p>
+<nav role="tablist">
+<button role="tab" data-tab="rec" aria-selected="true">기록하기</button>
+<button role="tab" data-tab="sum" aria-selected="false">요약표</button>
+<button role="tab" data-tab="list" aria-selected="false">기록 목록</button>
+<button role="tab" data-tab="set" aria-selected="false">설정·백업</button>
+</nav>
+</div>
+</header>
+<main class="wrap">
+<p class="status" id="status">기록을 불러오는 중…</p>
+
+<section id="t-rec">
+<form id="f" autocomplete="off">
+<div class="row" style="justify-content:space-between">
+<h2 id="formTitle" style="margin:4px 0 0">새 기록</h2>
+<input type="date" id="date" style="width:auto;min-width:0" aria-label="날짜">
+</div>
+<span class="lab">클럽</span>
+<div class="chips" id="clubChips"></div>
+<span class="lab">손 위치 (백스윙 높이)</span>
+<div class="seg seg5" id="posSeg"></div>
+<span class="lab">스윙 방식</span>
+<div class="seg seg2" id="typSeg"></div>
+<span class="lab">결과</span>
+<div class="nums">
+<label>클럽 스피드 <span class="u-spd"></span><input type="number" inputmode="decimal" step="any" id="speed" placeholder="–"></label>
+<label>캐리 <span class="u-dist"></span><input type="number" inputmode="decimal" step="any" id="carry" placeholder="–"></label>
+<label>런 포함 <span class="u-dist"></span><input type="number" inputmode="decimal" step="any" id="total" placeholder="–"></label>
+</div>
+<p class="runline" id="runline">캐리와 런 포함을 적으면 굴러간 거리가 나와요.</p>
+<label class="lab" for="memo">메모 (선택)</label>
+<input type="text" id="memo" placeholder="예: 바람 앞, 볼 위치 가운데">
+<p class="err" id="err"></p>
+<div class="row" style="margin-top:4px">
+<button class="primary" id="saveBtn" type="submit">기록 저장</button>
+<button class="ghost" id="cancelEdit" type="button" hidden>취소</button>
+</div>
+</form>
+<div class="recent" id="recent"></div>
+</section>
+
+<section id="t-sum" hidden>
+<div class="row" style="justify-content:space-between;margin-top:4px">
+<h2 style="margin:0">클럽별 평균</h2>
+<div class="tog" id="sumMode">
+<button type="button" data-m="dist" aria-pressed="true">거리</button>
+<button type="button" data-m="spd" aria-pressed="false">스피드</button>
+</div>
+</div>
+<p class="hint">칸을 누르면 그 조합의 기록만 목록에서 볼 수 있어요. 작은 숫자는 기록 횟수예요.</p>
+<div id="sumBody"></div>
+</section>
+
+<section id="t-list" hidden>
+<h2>기록 목록</h2>
+<div class="filters">
+<select id="fClub" aria-label="클럽"></select>
+<select id="fPos" aria-label="손 위치"></select>
+<select id="fTyp" aria-label="스윙 방식"></select>
+</div>
+<ul class="recs" id="recs"></ul>
+</section>
+
+<section id="t-set" hidden>
+<h2>클럽 목록</h2>
+<p class="hint">숫자만 적으면 각도로 보여요 (52 → 52°). 순서는 기록 화면과 요약표에 그대로 쓰여요.</p>
+<ul class="clubs" id="clubList" style="margin-top:12px"></ul>
+<form class="row" id="addClub" style="margin-top:10px">
+<input type="text" id="newClub" placeholder="예: 58, A, 9i" style="flex:1" aria-label="새 클럽 이름">
+<button class="ghost" type="submit">추가</button>
+</form>
+<p class="err" id="clubErr"></p>
+<div id="orphanBox" hidden>
+<h3 style="margin:16px 0 4px">목록에서 뺀 클럽의 기록</h3>
+<p class="hint">요약표에는 위 목록에 있는 클럽만 보여요. 아래 기록은 기록 탭에서 볼 수 있고, 다시 목록에 넣거나 지울 수 있어요.</p>
+<ul class="clubs" id="orphanList" style="margin-top:8px"></ul>
+</div>
+<h2>단위</h2>
+<span class="lab">거리</span>
+<div class="tog" id="uDist"></div>
+<span class="lab">클럽 스피드</span>
+<div class="tog" id="uSpd"></div>
+<h2>백업·옮기기</h2>
+<p class="hint" id="bkHint">기록을 파일로 내보내고, 다른 곳(온라인 앱 ↔ 오프라인 파일)에서 가져올 수 있어요. 가져오면 없는 기록만 더하고, 같은 기록은 새 값으로 바꿔요. 지우지는 않아요.</p>
+<div class="row" style="margin-top:10px">
+<button class="ghost" type="button" id="expBtn">파일로 내보내기</button>
+<button class="ghost" type="button" id="copyBtn">내용 복사</button>
+</div>
+<span class="lab">가져오기</span>
+<input type="file" id="impFile" accept=".json,application/json,text/plain">
+<textarea id="impText" rows="3" placeholder="또는 복사한 내용을 여기에 붙여넣기" style="width:100%;margin-top:8px;border:2px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 12px;font:inherit;font-size:16px"></textarea>
+<div class="row" style="margin-top:8px"><button class="ghost" type="button" id="impBtn">붙여넣은 내용 가져오기</button></div>
+<p class="err" id="bkMsg"></p>
+</section>
+</main>
+<div class="toast" id="toast" hidden><span id="toastMsg"></span><button type="button" id="toastBtn" hidden>되돌리기</button></div>
+
+<script>
+{
+const POS=[{k:"knee",n:"무릎",h:1},{k:"thigh",n:"허벅지",h:2},{k:"waist",n:"허리",h:3},{k:"h4",n:"",h:4},{k:"h5",n:"",h:5}];
+const POS_ALIAS={h7:"h4",h11:"h5"};
+const normRec=r=>r&&POS_ALIAS[r.pos]?{...r,pos:POS_ALIAS[r.pos]}:r;
+const TYP=[{k:"N",n:"노말",d:"헤드 무게"},{k:"I",n:"임팩트",d:"잠깐 멈추기"}];
+const BUILD="offline";
+const SEED={"app": "club-distance-notes", "v": 1, "records": {"note-k60i": {"carry": 15, "club": "60", "date": "2026-12-14", "memo": "메모에서 옮김", "pos": "knee", "speed": null, "src": "note", "total": 25, "ts": 1765672005000, "type": "I"}, "note-k60n": {"carry": 15, "club": "60", "date": "2026-12-14", "memo": "메모에서 옮김", "pos": "knee", "speed": null, "src": "note", "total": 20, "ts": 1765672004000, "type": "N"}, "note-kPi": {"carry": 20, "club": "P", "date": "2026-12-14", "memo": "메모에서 옮김", "pos": "knee", "speed": null, "src": "note", "total": 30, "ts": 1765672007000, "type": "I"}, "note-kPn": {"carry": 12, "club": "P", "date": "2026-12-14", "memo": "메모에서 옮김", "pos": "knee", "speed": null, "src": "note", "total": 20, "ts": 1765672006000, "type": "N"}, "note-w52i": {"carry": 50, "club": "52", "date": "2026-12-14", "memo": "메모에서 옮김", "pos": "waist", "speed": null, "src": "note", "total": 60, "ts": 1765672003000, "type": "I"}, "note-w56i": {"carry": 45, "club": "56", "date": "2026-12-14", "memo": "메모에서 옮김", "pos": "waist", "speed": null, "src": "note", "total": 50, "ts": 1765672002000, "type": "I"}, "note-w56n": {"carry": 34, "club": "56", "date": "2026-12-14", "memo": "메모에서 옮김", "pos": "waist", "speed": null, "src": "note", "total": 40, "ts": 1765672001000, "type": "N"}}, "clubs": {"c-52": {"name": "52", "order": 2}, "c-56": {"name": "56", "order": 1}, "c-P": {"name": "P", "order": 3}, "c-mxmk9hja": {"name": "9번", "order": 4}, "c-mxmk9mhr": {"name": "8번", "order": 5}, "c-mxmk9r0f": {"name": "7번", "order": 6}, "c-mxmk9uxq": {"name": "6번", "order": 7}, "c-mxmk9zd3": {"name": "5번", "order": 8}}, "prefs": {"dist": "m", "spd": "m/s"}};
+const DEF_CLUBS=[{id:"c-P",name:"P",order:1},{id:"c-52",name:"52",order:2},{id:"c-56",name:"56",order:3},{id:"c-60",name:"60",order:4}];
+const DIST=["m","yd"],SPD=["m/s","mph","km/h"];
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cl=n=>/^\d+(\.\d+)?$/.test(String(n))?n+"°":String(n);
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const num=v=>{if(v===""||v==null)return null;const x=parseFloat(String(v).replace(",","."));return Number.isFinite(x)?x:null};
+const fmt=x=>x==null?"–":String(Math.round(x*10)/10);
+const isNum=x=>typeof x==="number"&&Number.isFinite(x);
+const mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
+const posL=k=>{const p=POS.find(x=>x.k===k);return p?(p.n?p.n+" "+p.h+"시":p.h+"시"):String(k??"")};
+const posN=k=>{const p=POS.find(x=>x.k===k);return p?(p.n||p.h+"시"):String(k??"")};
+const typN=k=>(TYP.find(t=>t.k===k)||{n:k}).n;
+const ls={get(k){try{return JSON.parse(localStorage.getItem("cdn:"+k))}catch(e){return null}},set(k,v){try{localStorage.setItem("cdn:"+k,JSON.stringify(v))}catch(e){}}};
+const clock=h=>{const a=h*Math.PI/6,x=12+7*Math.sin(a),y=12-7*Math.cos(a);return `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.6"/><line x1="12" y1="12" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/></svg>`};
+
+let db=null,recs=new Map(),clubs=new Map(),prefs={dist:"m",spd:"m/s"},editing=null,sumMode="dist",dataReady=false;
+const sel=Object.assign({club:null,pos:"waist",typ:"N"},ls.get("sel")||{});
+if(POS_ALIAS[sel.pos])sel.pos=POS_ALIAS[sel.pos];if(!POS.some(p=>p.k===sel.pos))sel.pos="waist";
+const filt={club:"",pos:"",typ:""};
+
+const clubList=()=>{const a=[...clubs.entries()].map(([id,c])=>({id,name:String(c.name??""),order:isNum(c.order)?c.order:0})).filter(c=>c.name);return (a.length?a:DEF_CLUBS.map(c=>({...c}))).sort((x,y)=>x.order-y.order)};
+const allClubNames=()=>{const n=clubList().map(c=>c.name);for(const r of recs.values()){const c=String(r.club??"");if(c&&!n.includes(c))n.push(c)}return n};
+const recArr=()=>[...recs.entries()].map(([id,r])=>({id,...r}));
+const okId=id=>typeof id==="string"&&/^[A-Za-z0-9_\-.~:@+]{1,100}$/.test(id);
+const nn=v=>isNum(v)?v:null;
+function cleanRec(r){if(!r||typeof r!=="object")return null;let pos=POS_ALIAS[r.pos]||r.pos;if(!POS.some(p=>p.k===pos))return null;if(r.type!=="N"&&r.type!=="I")return null;
+ const club=String(r.club??"").trim().slice(0,12);if(!club||club.includes("|"))return null;
+ const date=/^\d{4}-\d{2}-\d{2}$/.test(String(r.date))?String(r.date):today();
+ return {date,club,pos,type:r.type,speed:nn(r.speed),carry:nn(r.carry),total:nn(r.total),memo:String(r.memo??"").slice(0,200),src:r.src==="note"?"note":"app",ts:isNum(r.ts)?r.ts:Date.now()}}
+const sameRec=(a,b)=>!!a&&!!b&&["date","club","pos","type","speed","carry","total","memo","src","ts"].every(k=>(a[k]??null)===(b[k]??null));
+const sortRecs=a=>a.sort((x,y)=>String(y.date||"").localeCompare(String(x.date||""))||(y.ts||0)-(x.ts||0));
+
+let statusTimer=setTimeout(()=>setStatus("저장소에 아직 연결되지 않았어요. 지금 보이는 기록이 최신이 아닐 수 있어요."),10000);
+function setStatus(t){$("#status").textContent=t}
+let toastT=null,undoFn=null;
+function toast(msg,undo){$("#toastMsg").textContent=msg;undoFn=undo||null;$("#toastBtn").hidden=!undo;$("#toast").hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{$("#toast").hidden=true;undoFn=null},5000)}
+
+/* ---------- storage ---------- */
+let localOk=false;
+function saveLocal(){try{localStorage.setItem("cdn:data",JSON.stringify({app:"club-distance-notes",v:1,records:Object.fromEntries(recs),clubs:Object.fromEntries(clubs),prefs}));localOk=true}catch(e){localOk=false;setStatus("이 브라우저는 기록을 저장하지 못해요. 닫기 전에 설정·백업에서 파일로 내보내 주세요.")}}
+async function putRec(id,r){if(db){await db.collection("records").doc(id).set(r)}else{recs.set(id,r);saveLocal();renderData()}}
+async function delRec(id){if(db){await db.collection("records").doc(id).delete()}else{recs.delete(id);saveLocal();renderData()}}
+async function putClub(id,c){if(db){await db.collection("clubs").doc(id).set(c)}else{clubs.set(id,c);saveLocal();renderClubsAll()}}
+async function delClub(id){if(db){await db.collection("clubs").doc(id).delete()}else{clubs.delete(id);saveLocal();renderClubsAll()}}
+async function putPrefs(){if(db){await db.doc("settings/prefs").set({...prefs})}else{saveLocal();renderUnits();renderData()}}
+async function ensureClubsSaved(){if(clubs.size)return;for(const c of DEF_CLUBS)await putClub(c.id,{name:c.name,order:c.order})}
+
+/* ---------- tabs ---------- */
+function showTab(t){for(const b of document.querySelectorAll("nav button"))b.setAttribute("aria-selected",String(b.dataset.tab===t));for(const s of ["rec","sum","list","set"])$("#t-"+s).hidden=s!==t;ls.set("tab",t)}
+document.querySelector("nav").addEventListener("click",e=>{const b=e.target.closest("button[data-tab]");if(b)showTab(b.dataset.tab)});
+
+/* ---------- form ---------- */
+function renderChips(){const names=clubList().map(c=>c.name);if(editing&&sel.club&&!names.includes(sel.club))names.push(sel.club);if(!sel.club||!names.includes(sel.club))sel.club=names[0]||null;
+ $("#clubChips").innerHTML=names.map(n=>`<button type="button" class="chip" data-club="${esc(n)}" aria-pressed="${n===sel.club}">${esc(cl(n))}</button>`).join("")}
+function renderSegs(){
+ $("#posSeg").innerHTML=POS.map(p=>`<button type="button" class="opt" data-pos="${p.k}" aria-pressed="${p.k===sel.pos}">${clock(p.h)}<b>${p.n||p.h+"시"}</b>${p.n?`<small>${p.h}시</small>`:""}</button>`).join("");
+ $("#typSeg").innerHTML=TYP.map(t=>`<button type="button" class="opt ${t.k}" data-typ="${t.k}" aria-pressed="${t.k===sel.typ}"><b>${t.n}</b><small>${t.d}</small></button>`).join("")}
+$("#clubChips").addEventListener("click",e=>{const b=e.target.closest("[data-club]");if(!b)return;sel.club=b.dataset.club;ls.set("sel",sel);for(const x of document.querySelectorAll("#clubChips .chip"))x.setAttribute("aria-pressed",String(x===b));renderRecent()});
+$("#posSeg").addEventListener("click",e=>{const b=e.target.closest("[data-pos]");if(!b)return;sel.pos=b.dataset.pos;ls.set("sel",sel);renderSegs();renderRecent()});
+$("#typSeg").addEventListener("click",e=>{const b=e.target.closest("[data-typ]");if(!b)return;sel.typ=b.dataset.typ;ls.set("sel",sel);renderSegs();renderRecent()});
+function runLine(){const c=num($("#carry").value),t=num($("#total").value);$("#runline").textContent=c!=null&&t!=null?`굴러간 거리 ${fmt(t-c)}${prefs.dist}`:"캐리와 런 포함을 적으면 굴러간 거리가 나와요."}
+$("#carry").addEventListener("input",runLine);$("#total").addEventListener("input",runLine);
+
+function resetForm(){editing=null;$("#formTitle").textContent="새 기록";$("#saveBtn").textContent="기록 저장";$("#cancelEdit").hidden=true;for(const k of ["speed","carry","total","memo"])$("#"+k).value="";$("#err").textContent="";runLine()}
+$("#date").value=today();
+$("#cancelEdit").addEventListener("click",()=>{resetForm();renderChips()});
+$("#f").addEventListener("submit",async e=>{e.preventDefault();$("#err").textContent="";
+ const sp=num($("#speed").value),ca=num($("#carry").value),to=num($("#total").value);
+ if(!sel.club){$("#err").textContent="클럽을 골라 주세요.";return}
+ if(sp==null&&ca==null&&to==null){$("#err").textContent="스피드, 캐리, 런 포함 중 하나는 적어 주세요.";return}
+ const wasEdit=!!editing,id=editing||("r-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
+ const old=wasEdit?recs.get(id):null;
+ const r={date:$("#date").value||today(),club:sel.club,pos:sel.pos,type:sel.typ,speed:sp,carry:ca,total:to,memo:$("#memo").value.trim(),src:old&&old.src?old.src:"app",ts:old&&isNum(old.ts)?old.ts:Date.now()};
+ const btn=$("#saveBtn");btn.disabled=true;
+ try{await putRec(id,r);resetForm();renderChips();
+  if(wasEdit){toast("수정했어요");showTab("list")}else{toast(`${cl(r.club)} ${posN(r.pos)} ${typN(r.type)} 저장했어요`,async()=>{try{await delRec(id);toast("되돌렸어요")}catch(x){toast("되돌리지 못했어요")}})}
+ }catch(x){$("#err").textContent=x&&x.code==="quota_exceeded"?"저장 공간이 가득 찼어요. 오래된 기록을 지운 뒤 다시 저장해 주세요.":"저장하지 못했어요. 잠시 후 다시 눌러 주세요."}
+ finally{btn.disabled=false}});
+
+function renderRecent(){const a=sortRecs(recArr().filter(r=>r.club===sel.club&&r.pos===sel.pos&&r.type===sel.typ));
+ const title=`${esc(cl(sel.club||""))} · ${posL(sel.pos)} · ${typN(sel.typ)}`;
+ if(!a.length){$("#recent").innerHTML=`<h3>${title}</h3><p class="empty" style="margin:0">이 조합은 아직 기록이 없어요.</p>`;return}
+ const ca=mean(a.map(r=>r.carry).filter(isNum)),to=mean(a.map(r=>r.total).filter(isNum)),sp=mean(a.map(r=>r.speed).filter(isNum));
+ $("#recent").innerHTML=`<h3>${title}</h3><p class="avg">평균 캐리 <b>${fmt(ca)}</b> · 런 포함 <b>${fmt(to)}</b> · 스피드 <b>${fmt(sp)}</b> <span style="color:var(--mut)">(${a.length}회)</span></p><ul class="mini">${a.slice(0,5).map(r=>`<li>${esc(r.date)} · 캐리 ${fmt(isNum(r.carry)?r.carry:null)} · 런 포함 ${fmt(isNum(r.total)?r.total:null)} · 스피드 ${fmt(isNum(r.speed)?r.speed:null)}${r.memo?" · "+esc(r.memo):""}</li>`).join("")}</ul>`}
+
+/* ---------- summary ---------- */
+$("#sumMode").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;sumMode=b.dataset.m;for(const x of document.querySelectorAll("#sumMode button"))x.setAttribute("aria-pressed",String(x===b));renderSummary()});
+function renderSummary(){const g=new Map();for(const r of recs.values()){const k=r.club+"|"+r.pos+"|"+r.type;if(!g.has(k))g.set(k,[]);g.get(k).push(r)}
+ const cell=(club,pos,typ,f)=>{const a=(g.get(club+"|"+pos+"|"+typ)||[]).map(r=>r[f]).filter(isNum);if(!a.length)return `<td class="e">–</td>`;return `<td><button type="button" data-go="${esc(club)}|${pos}|${typ}"><span>${fmt(mean(a))}</span><small>×${a.length}</small></button></td>`};
+ const names=clubList().map(c=>c.name),du=esc(prefs.dist),su=esc(prefs.spd);
+ $("#sumBody").innerHTML=POS.map(p=>{
+  const head=sumMode==="dist"?`<tr><th rowspan="2">클럽</th><th colspan="2" class="n">노말 · 헤드 무게</th><th colspan="2" class="im">임팩트 · 멈추기</th></tr><tr><th>캐리</th><th>런 포함</th><th>캐리</th><th>런 포함</th></tr>`:`<tr><th>클럽</th><th class="n">노말 스피드</th><th class="im">임팩트 스피드</th></tr>`;
+  const rows=names.map(n=>`<tr><th>${esc(cl(n))}</th>${sumMode==="dist"?cell(n,p.k,"N","carry")+cell(n,p.k,"N","total")+cell(n,p.k,"I","carry")+cell(n,p.k,"I","total"):cell(n,p.k,"N","speed")+cell(n,p.k,"I","speed")}</tr>`).join("");
+  return `<div class="pos"><h2>${clock(p.h)}${p.n||p.h+"시"} <small>${p.n?p.h+"시 · ":""}${sumMode==="dist"?"단위 "+du:"단위 "+su}</small></h2><table class="grid"><thead>${head}</thead><tbody>${rows||`<tr><td colspan="5" class="e">클럽을 추가해 주세요</td></tr>`}</tbody></table></div>`}).join("")}
+$("#sumBody").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;const [c,p,t]=b.dataset.go.split("|");filt.club=c;filt.pos=p;filt.typ=t;renderFilters();renderList();showTab("list")});
+
+/* ---------- list ---------- */
+function renderFilters(){const names=allClubNames();if(filt.club&&!names.includes(filt.club))names.push(filt.club);
+ $("#fClub").innerHTML=`<option value="">모든 클럽</option>`+names.map(n=>`<option value="${esc(n)}"${n===filt.club?" selected":""}>${esc(cl(n))}</option>`).join("");
+ $("#fPos").innerHTML=`<option value="">모든 위치</option>`+POS.map(p=>`<option value="${p.k}"${p.k===filt.pos?" selected":""}>${posL(p.k)}</option>`).join("");
+ $("#fTyp").innerHTML=`<option value="">모든 방식</option>`+TYP.map(t=>`<option value="${t.k}"${t.k===filt.typ?" selected":""}>${t.n}</option>`).join("")}
+for(const [id,k] of [["#fClub","club"],["#fPos","pos"],["#fTyp","typ"]])$(id).addEventListener("change",e=>{filt[k]=e.target.value;renderList()});
+function renderList(){const a=sortRecs(recArr().filter(r=>(!filt.club||r.club===filt.club)&&(!filt.pos||r.pos===filt.pos)&&(!filt.typ||r.type===filt.typ)));
+ if(!a.length){$("#recs").innerHTML=`<li class="empty">${dataReady||!db?"조건에 맞는 기록이 없어요.":"불러오는 중…"}</li>`;return}
+ const du=esc(prefs.dist),su=esc(prefs.spd);
+ $("#recs").innerHTML=a.map(r=>{const run=isNum(r.carry)&&isNum(r.total)?` <span style="color:var(--mut)">(런 ${fmt(r.total-r.carry)})</span>`:"";
+  return `<li class="rec"><div class="top"><div>${esc(cl(r.club))} · ${esc(posL(r.pos))}<span class="tag ${r.type==="I"?"I":"N"}">${typN(r.type)}</span>${r.src==="note"?`<span class="tag note">메모에서</span>`:""}</div><span>${esc(r.date)}</span></div>
+  <div class="vals">캐리 <b>${fmt(isNum(r.carry)?r.carry:null)}</b> · 런 포함 <b>${fmt(isNum(r.total)?r.total:null)}</b>${du}${run} · 스피드 <b>${fmt(isNum(r.speed)?r.speed:null)}</b>${su}</div>
+  ${r.memo?`<p class="memo">${esc(r.memo)}</p>`:""}
+  <div class="row"><button type="button" class="ghost" data-edit="${esc(r.id)}">수정</button><button type="button" class="ghost danger" data-del="${esc(r.id)}">삭제</button></div></li>`}).join("")}
+$("#recs").addEventListener("click",async e=>{const ed=e.target.closest("[data-edit]"),dl=e.target.closest("[data-del]");
+ if(ed){const id=ed.dataset.edit,r=recs.get(id);if(!r)return;editing=id;sel.club=String(r.club);sel.pos=r.pos;sel.typ=r.type;
+  $("#date").value=r.date||today();$("#speed").value=isNum(r.speed)?r.speed:"";$("#carry").value=isNum(r.carry)?r.carry:"";$("#total").value=isNum(r.total)?r.total:"";$("#memo").value=r.memo||"";
+  $("#formTitle").textContent="기록 수정";$("#saveBtn").textContent="수정 저장";$("#cancelEdit").hidden=false;renderChips();renderSegs();renderRecent();runLine();showTab("rec");window.scrollTo(0,0)}
+ if(dl){if(dl.dataset.armed!=="1"){dl.dataset.armed="1";dl.textContent="정말 삭제할까요?";setTimeout(()=>{if(dl.isConnected){dl.dataset.armed="";dl.textContent="삭제"}},3000);return}
+  const id=dl.dataset.del,r=recs.get(id);try{await delRec(id);toast("삭제했어요",r?async()=>{try{await putRec(id,{...r});toast("되돌렸어요")}catch(x){toast("되돌리지 못했어요")}}:null)}catch(x){toast("삭제하지 못했어요")}}});
+
+/* ---------- clubs & units ---------- */
+function renderClubList(){const a=clubList();$("#clubList").innerHTML=a.map((c,i)=>`<li><b>${esc(cl(c.name))}</b><button type="button" class="ghost" data-mv="${i}" data-d="-1" aria-label="위로"${i===0?" disabled":""}>↑</button><button type="button" class="ghost" data-mv="${i}" data-d="1" aria-label="아래로"${i===a.length-1?" disabled":""}>↓</button><button type="button" class="ghost danger" data-rm="${esc(c.id)}">빼기</button></li>`).join("")}
+$("#addClub").addEventListener("submit",async e=>{e.preventDefault();$("#clubErr").textContent="";const name=$("#newClub").value.trim().replace(/°$/,"");
+ if(!name)return;if(name.includes("|")){$("#clubErr").textContent="| 기호는 쓸 수 없어요.";return}if(name.length>12){$("#clubErr").textContent="이름은 12자까지 적을 수 있어요.";return}
+ if(clubList().some(c=>c.name===name)){$("#clubErr").textContent="이미 있는 클럽이에요.";return}
+ try{await ensureClubsSaved();const order=Math.max(0,...clubList().map(c=>c.order))+1;await putClub("c-"+Date.now().toString(36),{name,order});$("#newClub").value=""}catch(x){$("#clubErr").textContent="추가하지 못했어요. 다시 눌러 주세요."}});
+$("#clubList").addEventListener("click",async e=>{const mv=e.target.closest("[data-mv]"),rm=e.target.closest("[data-rm]");
+ try{if(mv){await ensureClubsSaved();const a=clubList(),i=+mv.dataset.mv,j=i+(+mv.dataset.d);if(!a[j])return;
+   const A=a[i],B=a[j];await putClub(A.id,{name:A.name,order:B.order===A.order?A.order+(+mv.dataset.d):B.order});await putClub(B.id,{name:B.name,order:A.order})}
+  if(rm){if(rm.dataset.armed!=="1"){rm.dataset.armed="1";rm.textContent="뺄까요?";setTimeout(()=>{if(rm.isConnected){rm.dataset.armed="";rm.textContent="빼기"}},3000);return}
+   await ensureClubsSaved();const nm=(clubList().find(c=>c.id===rm.dataset.rm)||{}).name,k=recArr().filter(r=>r.club===nm).length;await delClub(rm.dataset.rm);toast(k?`목록과 요약표에서 뺐어요. 기록 ${k}개는 아래에 남겨 뒀어요.`:"목록에서 뺐어요.")}
+ }catch(x){$("#clubErr").textContent="바꾸지 못했어요. 다시 눌러 주세요."}});
+function renderUnits(){for(const el of document.querySelectorAll(".u-dist"))el.textContent="("+prefs.dist+")";for(const el of document.querySelectorAll(".u-spd"))el.textContent="("+prefs.spd+")";
+ $("#uDist").innerHTML=DIST.map(u=>`<button type="button" data-u="dist" data-v="${u}" aria-pressed="${u===prefs.dist}">${u}</button>`).join("");
+ $("#uSpd").innerHTML=SPD.map(u=>`<button type="button" data-u="spd" data-v="${u}" aria-pressed="${u===prefs.spd}">${u}</button>`).join("");runLine()}
+for(const id of ["#uDist","#uSpd"])$(id).addEventListener("click",async e=>{const b=e.target.closest("[data-u]");if(!b||prefs[b.dataset.u]===b.dataset.v)return;prefs={...prefs,[b.dataset.u]:b.dataset.v};renderUnits();renderData();try{await putPrefs()}catch(x){toast("단위를 저장하지 못했어요")}});
+
+$("#toastBtn").addEventListener("click",()=>{const f=undoFn;undoFn=null;$("#toast").hidden=true;if(f)f()});
+
+function orphanClubs(){const have=new Set(clubList().map(c=>c.name)),m=new Map();for(const r of recs.values()){const c=String(r.club??"");if(c&&!have.has(c))m.set(c,(m.get(c)||0)+1)}return [...m.entries()]}
+function renderOrphans(){const a=orphanClubs();$("#orphanBox").hidden=!a.length;$("#orphanList").innerHTML=a.map(([n,k])=>`<li><b>${esc(cl(n))} <small style="font-weight:400;font-size:14px;color:var(--mut)">기록 ${k}개</small></b><button type="button" class="ghost" data-back="${esc(n)}">다시 넣기</button><button type="button" class="ghost danger" data-wipe="${esc(n)}">기록 지우기</button></li>`).join("")}
+$("#orphanList").addEventListener("click",async e=>{const bb=e.target.closest("[data-back]"),wp=e.target.closest("[data-wipe]");$("#clubErr").textContent="";
+ try{if(bb){const name=bb.dataset.back;if(clubList().some(c=>c.name===name))return;await ensureClubsSaved();const order=Math.max(0,...clubList().map(c=>c.order))+1;await putClub("c-"+Date.now().toString(36),{name,order});toast(cl(name)+" 다시 목록에 넣었어요")}
+  if(wp){if(wp.dataset.armed!=="1"){wp.dataset.armed="1";wp.textContent="정말 지울까요?";setTimeout(()=>{if(wp.isConnected){wp.dataset.armed="";wp.textContent="기록 지우기"}},3000);return}
+   const name=wp.dataset.wipe,gone=recArr().filter(r=>r.club===name);wp.disabled=true;
+   for(const r of gone)await delRec(r.id);
+   toast(`${cl(name)} 기록 ${gone.length}개를 지웠어요`,async()=>{try{for(const {id,...r} of gone)await putRec(id,r);toast("되돌렸어요")}catch(x){toast("되돌리지 못했어요")}})}
+ }catch(x){$("#clubErr").textContent="바꾸지 못했어요. 다시 눌러 주세요."}});
+function renderClubsAll(){if(!editing)renderChips();renderClubList();renderOrphans();renderFilters();renderSummary();renderRecent()}
+function renderData(){renderRecent();renderSummary();renderOrphans();renderFilters();renderList()}
+
+/* ---------- backup ---------- */
+let dlNs=null;
+function exportText(){const cs=clubs.size?Object.fromEntries(clubs):Object.fromEntries(DEF_CLUBS.map(c=>[c.id,{name:c.name,order:c.order}]));
+ return JSON.stringify({app:"club-distance-notes",v:1,exported:new Date().toISOString(),records:Object.fromEntries(recs),clubs:cs,prefs})}
+const bk=t=>{$("#bkMsg").textContent=t};
+$("#expBtn").addEventListener("click",()=>{const txt=exportText(),name="club-distance-"+today()+".json";bk("");
+ if(db){if(!dlNs){bk("이 화면에서는 파일로 저장할 수 없어요. 내용 복사를 써 주세요.");return}
+  dlNs.save({filename:name,data:txt}).then(()=>bk("파일로 저장했어요: "+name)).catch(e=>bk(e&&e.code==="declined"?"저장을 취소했어요.":e&&e.code==="host_unavailable"?"이 앱에서는 파일 저장이 안 돼요. 브라우저에서 열거나 내용 복사를 써 주세요.":"파일로 저장하지 못했어요. 내용 복사를 써 주세요."));return}
+ try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"application/json"}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>{try{URL.revokeObjectURL(a.href)}catch(e){}},10000);bk("내려받기를 시작했어요: "+name+" (보통 다운로드 폴더에 저장돼요)")}catch(e){bk("파일로 저장하지 못했어요. 내용 복사를 써 주세요.")}});
+$("#copyBtn").addEventListener("click",()=>{const txt=exportText();bk("");
+ const done=()=>bk("복사했어요. 다른 쪽 앱의 붙여넣기 칸에 넣고 가져오기를 눌러 주세요.");
+ try{navigator.clipboard.writeText(txt).then(done).catch(()=>{$("#impText").value=txt;$("#impText").select();bk("자동 복사가 안 돼서 아래 칸에 넣어 뒀어요. 길게 눌러 복사해 주세요.")})}catch(e){$("#impText").value=txt;bk("자동 복사가 안 돼서 아래 칸에 넣어 뒀어요. 길게 눌러 복사해 주세요.")}});
+async function importText(txt){bk("");let d;try{d=JSON.parse(txt)}catch(e){bk("내보낸 파일이나 복사한 내용이 아닌 것 같아요.");return}
+ if(!d||d.app!=="club-distance-notes"||typeof d.records!=="object"||!d.records){bk("클럽 거리 노트에서 내보낸 내용이 아니에요.");return}
+ let add=0,upd=0,skip=0,clubAdd=0;
+ try{const have=new Set(clubList().map(c=>c.name));let order=Math.max(0,...clubList().map(c=>c.order));
+  const newClubs=Object.values(d.clubs||{}).filter(c=>c&&typeof c.name==="string").sort((a,b)=>(a.order||0)-(b.order||0));
+  for(const c of newClubs){const n=c.name.trim().slice(0,12);if(!n||n.includes("|")||have.has(n))continue;if(!clubAdd)await ensureClubsSaved();have.add(n);clubAdd++;await putClub("c-"+Date.now().toString(36)+clubAdd,{name:n,order:++order})}
+  for(const [id,r0] of Object.entries(d.records)){const r=cleanRec(r0);if(!r||!okId(id)){skip++;continue}const cur=recs.get(id);if(sameRec(cur,r))continue;
+   if(db){await db.collection("records").doc(id).set(r)}else{recs.set(id,r)}cur?upd++:add++}
+  if(!db){saveLocal();renderData();renderClubsAll()}
+  bk(`가져왔어요: 새 기록 ${add}개, 바뀐 기록 ${upd}개${clubAdd?`, 새 클럽 ${clubAdd}개`:""}${skip?`, 읽지 못한 기록 ${skip}개`:""}.`);$("#impText").value=""
+ }catch(e){bk(`가져오다 멈췄어요 (새 기록 ${add}개, 바뀐 기록 ${upd}개까지 반영). 다시 가져오면 나머지를 이어서 넣어요.`)}}
+$("#impBtn").addEventListener("click",()=>{const t=$("#impText").value.trim();if(!t){bk("붙여넣은 내용이 없어요.");return}importText(t)});
+$("#impFile").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(!f)return;f.text().then(importText).catch(()=>bk("파일을 읽지 못했어요.")).finally(()=>{e.target.value=""})});
+
+/* ---------- start ---------- */
+renderChips();renderSegs();renderUnits();renderClubList();renderData();
+const lastTab=ls.get("tab");if(["rec","sum","list","set"].includes(lastTab))showTab(lastTab);
+
+function loadInto(d){recs=new Map();clubs=new Map();
+ if(d&&typeof d==="object"){for(const [id,r] of Object.entries(d.records||{})){const c=cleanRec(r);if(c&&okId(id))recs.set(id,c)}
+  for(const [id,c] of Object.entries(d.clubs||{})){if(okId(id)&&c&&typeof c.name==="string"&&c.name.trim())clubs.set(id,{name:c.name.trim().slice(0,12),order:isNum(c.order)?c.order:0})}
+  const v=d.prefs||{};prefs={dist:DIST.includes(v.dist)?v.dist:"m",spd:SPD.includes(v.spd)?v.spd:"m/s"}}}
+function offline(){clearTimeout(statusTimer);dataReady=true;let d=null,had=false;
+ try{const t=localStorage.getItem("cdn:data");if(t){d=JSON.parse(t);had=true}}catch(e){}
+ if(!had&&SEED)d=SEED;loadInto(d);saveLocal();
+ if(localOk)setStatus(BUILD==="offline"?"인터넷 없이 이 휴대폰 브라우저에 저장돼요. 가끔 설정·백업에서 파일로 내보내 두세요.":"저장소에 연결하지 못해 이 브라우저에만 저장하고 있어요. 온라인 앱으로 옮기려면 설정·백업의 내보내기를 써 주세요.");
+ renderUnits();renderClubsAll();renderData()}
+if(window.claude&&typeof window.claude.use==="function"){
+ window.claude.use("downloads").then(x=>{dlNs=x}).catch(()=>{});
+ window.claude.use("db").then(d=>{if(!d){offline();return}db=d;
+  d.collection("records").onSnapshot(s=>{recs=new Map(s.docs.map(x=>[x.id,normRec(x.data())]));if(!s.metadata.fromCache){dataReady=true;clearTimeout(statusTimer);setStatus("")}renderData();if(!editing)renderChips()},()=>{clearTimeout(statusTimer);dataReady=true;setStatus("기록을 불러오지 못했어요. 페이지를 다시 열어 주세요.");renderData()});
+  d.collection("clubs").onSnapshot(s=>{clubs=new Map(s.docs.map(x=>[x.id,x.data()]));renderClubsAll()},()=>{});
+  d.doc("settings/prefs").onSnapshot(s=>{if(s.exists){const v=s.data();prefs={dist:DIST.includes(v.dist)?v.dist:"m",spd:SPD.includes(v.spd)?v.spd:"m/s"}}renderUnits();renderData()},()=>{});
+ }).catch(offline);
+}else{offline()}
+}
+</script>
+</body>
+</html>
